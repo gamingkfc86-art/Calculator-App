@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>iPhone Calculator Pro</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  font-family: -apple-system, Arial;
+}
+
+.calculator {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top section */
+.top-area {
+  padding-top: 40px;
+  display: flex;
+}
+
+/* History */
+.history {
+  width: 50%;
+  color: #ccc;
+  font-size: 16px;
+  height: 120px;
+  overflow-y: auto;
+  padding: 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  margin-left: 10px;
+  margin-top: 40px;
+}
+
+/* 🔥 FIXED DISPLAY */
+#display {
+  width: 100%;
+  font-size: 42px;
+  text-align: right;
+  padding: 20px;
+  border: none;
+  background: black;
+  color: white;
+
+  box-sizing: border-box; /* 🔥 FIX */
+
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+
+/* Toggle */
+.toggleHistory {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  font-size: 12px;
+  background: #444;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+
+/* Vibration */
+.vibrationToggle {
+  position: absolute;
+  top: 10px;
+  right: 80px;
+  font-size: 12px;
+  background: #222;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+
+/* Clear */
+.clearHistory {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 12px;
+  background: red;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+
+/* History item */
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.delete-btn {
+  background: red;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+
+/* Buttons */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 15px;
+}
+
+/* Premium buttons */
+button {
+  height: 70px;
+  border-radius: 50%;
+  font-size: 24px;
+  border: none;
+  color: white;
+  cursor: pointer;
+  background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+  box-shadow: 4px 4px 10px rgba(0,0,0,0.6);
+  transition: 0.15s;
+}
+
+button:active {
+  transform: scale(0.92);
+}
+
+.ac {
+  background: linear-gradient(145deg, #ff4d4d, #d50000);
+}
+
+.gray {
+  background: linear-gradient(145deg, #d4d4d4, #a5a5a5);
+  color: black;
+}
+
+.orange {
+  background: linear-gradient(145deg, #ffb347, #ff9500);
+}
+
+.dark {
+  background: linear-gradient(145deg, #3a3a3a, #1f1f1f);
+}
+
+.zero {
+  grid-column: span 2;
+  border-radius: 35px;
+  text-align: left;
+  padding-left: 25px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="calculator">
+
+  <button class="toggleHistory" onclick="toggleHistory()">📂</button>
+  <button class="vibrationToggle" onclick="toggleVibration()" id="vibBtn">📳 ON</button>
+  <button class="clearHistory" onclick="clearHistory()">Clear</button>
+
+  <div class="top-area">
+    <div class="history" id="history"></div>
+  </div>
+
+  <input type="text" id="display" disabled>
+
+  <div class="buttons">
+    <button class="ac" onclick="clearDisplay()">AC</button>
+    <button class="gray" onclick="plusMinus()">±</button>
+    <button class="gray" onclick="append('%')">%</button>
+    <button class="orange" onclick="append('/')">÷</button>
+
+    <button class="dark" onclick="append('7')">7</button>
+    <button class="dark" onclick="append('8')">8</button>
+    <button class="dark" onclick="append('9')">9</button>
+    <button class="orange" onclick="append('*')">×</button>
+
+    <button class="dark" onclick="append('4')">4</button>
+    <button class="dark" onclick="append('5')">5</button>
+    <button class="dark" onclick="append('6')">6</button>
+    <button class="orange" onclick="append('-')">−</button>
+
+    <button class="dark" onclick="append('1')">1</button>
+    <button class="dark" onclick="append('2')">2</button>
+    <button class="dark" onclick="append('3')">3</button>
+    <button class="orange" onclick="append('+')">+</button>
+
+    <button class="dark zero" onclick="append('0')">0</button>
+    <button class="dark" onclick="append('.')">.</button>
+    <button class="orange" onclick="calculate()">=</button>
+  </div>
+
+</div>
+
+<script>
+let display = document.getElementById("display");
+let historyBox = document.getElementById("history");
+let vibBtn = document.getElementById("vibBtn");
+
+let vibrationOn = localStorage.getItem("vibration") !== "off";
+
+window.onload = function() {
+  let saved = localStorage.getItem("calcHistory");
+  if(saved) historyBox.innerHTML = saved;
+  updateVibUI();
+};
+
+function updateVibUI() {
+  vibBtn.innerText = vibrationOn ? "📳 ON" : "🔕 OFF";
+}
+
+function toggleVibration() {
+  vibrationOn = !vibrationOn;
+  localStorage.setItem("vibration", vibrationOn ? "on" : "off");
+  updateVibUI();
+}
+
+function vibrate() {
+  if(vibrationOn && navigator.vibrate) navigator.vibrate(30);
+}
+
+function saveHistory() {
+  localStorage.setItem("calcHistory", historyBox.innerHTML);
+}
+
+function append(val) {
+  vibrate();
+  display.value += val;
+}
+
+function clearDisplay() {
+  vibrate();
+  display.value = "";
+}
+
+function calculate() {
+  try {
+    vibrate();
+    let result = eval(display.value);
+
+    let item = document.createElement("div");
+    item.className = "history-item";
+    item.innerHTML = `
+      <span>${display.value} = ${result}</span>
+      <button class="delete-btn" onclick="deleteItem(this)">X</button>
+    `;
+
+    historyBox.appendChild(item);
+    saveHistory();
+
+    display.value = result;
+  } catch {
+    display.value = "Error";
+  }
+}
+
+function deleteItem(btn) {
+  vibrate();
+  btn.parentElement.remove();
+  saveHistory();
+}
+
+function clearHistory() {
+  vibrate();
+  historyBox.innerHTML = "";
+  localStorage.removeItem("calcHistory");
+}
+
+function toggleHistory() {
+  historyBox.style.display =
+    historyBox.style.display === "none" ? "block" : "none";
+}
+
+function plusMinus() {
+  vibrate();
+  if(display.value) {
+    display.value = eval(display.value) * -1;
+  }
+}
+</script>
+
+</body>
+</html>
